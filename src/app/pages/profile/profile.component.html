@@ -1,0 +1,29 @@
+<app-header></app-header>
+
+<main class="profile-container">
+  <h1>Mi Perfil</h1>
+
+  <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="profile-form">
+    <div class="form-group">
+      <label>Nombre</label>
+      <input type="text" formControlName="nombre" class="form-input">
+    </div>
+
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" formControlName="email" class="form-input">
+    </div>
+
+    <div class="form-group">
+      <label>Teléfono</label>
+      <input type="tel" formControlName="telefono" class="form-input">
+    </div>
+
+    <div class="form-group">
+      <label>Rol</label>
+      <input type="text" [value]="currentUser?.rol" disabled class="form-input">
+    </div>
+
+    <button type="submit" class="btn-submit">Guardar Cambios</button>
+  </form>
+</main>

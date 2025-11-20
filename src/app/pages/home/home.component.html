@@ -1,0 +1,87 @@
+<app-header></app-header>
+
+<main class="home-container">
+  <section class="hero-section">
+    <h1>Encuentra tu hogar ideal</h1>
+    <p class="hero-description">
+      RentEasy es la plataforma moderna para gestionar propiedades en alquiler. 
+      Publica, explora y administra apartamentos y casas de manera fácil y segura.
+    </p>
+    <div class="hero-actions" *ngIf="!isAuthenticated">
+      <button class="btn-primary" routerLink="/login">Iniciar sesión</button>
+      <button class="btn-secondary" routerLink="/register">Registrarse</button>
+    </div>
+    <div class="hero-actions" *ngIf="isAuthenticated">
+      <button class="btn-primary" routerLink="/properties">Ver Propiedades</button>
+      <button class="btn-secondary" routerLink="/dashboard" *ngIf="canAccessDashboard()">Ir al Dashboard</button>
+    </div>
+  </section>
+
+  <section class="features-section">
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="M21 21l-4.35-4.35"/>
+        </svg>
+      </div>
+      <h3>Búsqueda Fácil</h3>
+      <p>Encuentra propiedades con filtros avanzados por ubicación, precio y características.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <h3>Gestión Segura</h3>
+      <p>Administra contratos, pagos y propiedades desde un panel centralizado y seguro.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+        </svg>
+      </div>
+      <h3>Comunidad Confiable</h3>
+      <p>Conecta con propietarios e inquilinos verificados. Lee reseñas y calificaciones.</p>
+    </div>
+  </section>
+
+  <section class="properties-section">
+    <h2>Propiedades Destacadas</h2>
+    <p class="section-subtitle">Explora las mejores opciones disponibles</p>
+
+    <div *ngIf="isLoading" class="loading">
+      <p>Cargando propiedades...</p>
+    </div>
+
+    <div *ngIf="!isLoading && featuredProperties.length === 0" class="no-properties">
+      <p>No hay propiedades disponibles en este momento.</p>
+    </div>
+
+    <div class="properties-grid" *ngIf="!isLoading && featuredProperties.length > 0">
+      <app-property-card 
+        *ngFor="let property of featuredProperties"
+        [property]="property"
+        (onView)="onPropertyView($event)"
+        (onReserve)="onPropertyReserve($event)"
+        (onDelete)="onPropertyDelete($event)">
+      </app-property-card>
+    </div>
+
+    <div class="section-action" *ngIf="!isLoading && featuredProperties.length > 0">
+      <button class="btn-view-all" routerLink="/properties">Ver todas las propiedades</button>
+    </div>
+  </section>
+</main>
+
+<section class="cta-section">
+  <h2>¿Listo para encontrar tu próximo hogar?</h2>
+  <p>Únete a miles de personas que ya están usando RentEasy para gestionar sus propiedades.</p>
+  <button class="btn-cta" routerLink="/login">Comenzar ahora</button>
+</section>

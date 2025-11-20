@@ -1,0 +1,188 @@
+<app-header></app-header>
+
+<main class="create-property-container">
+  <div class="form-wrapper">
+    <h1>Agregar Nueva Propiedad</h1>
+    
+    <button class="btn-back" routerLink="/dashboard">← Volver</button>
+
+    <form [formGroup]="propertyForm" (ngSubmit)="onSubmit()" class="property-form">
+      
+      <!-- Información Básica -->
+      <div class="form-section">
+        <h3>Información Básica</h3>
+        
+        <div class="form-group">
+          <label for="titulo">Título *</label>
+          <input type="text" id="titulo" formControlName="titulo" placeholder="Ej: Apartamento moderno en el centro" required>
+        </div>
+
+        <div class="form-group">
+          <label for="descripcion">Descripción *</label>
+          <textarea id="descripcion" formControlName="descripcion" rows="4" 
+                    placeholder="Describe las características principales de la propiedad..." required></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ciudad">Ciudad *</label>
+            <input type="text" id="ciudad" formControlName="ciudad" placeholder="Madrid" required>
+          </div>
+
+          <div class="form-group">
+            <label for="direccion">Dirección *</label>
+            <input type="text" id="direccion" formControlName="direccion" placeholder="Calle Gran Vía, 123" required>
+          </div>
+        </div>
+      </div>
+
+      <!-- Precios y Especificaciones -->
+      <div class="form-section">
+        <h3>Precios y Especificaciones</h3>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="precioMensual">Precio Mensual ($) *</label>
+            <input type="number" id="precioMensual" formControlName="precioMensual" placeholder="1500" required>
+          </div>
+
+          <div class="form-group">
+            <label for="metrosCuadrados">Metros Cuadrados</label>
+            <input type="number" id="metrosCuadrados" formControlName="metrosCuadrados" placeholder="80">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="numHabitaciones">Habitaciones *</label>
+            <input type="number" id="numHabitaciones" formControlName="numHabitaciones" placeholder="2" required>
+          </div>
+
+          <div class="form-group">
+            <label for="numBanos">Baños *</label>
+            <input type="number" id="numBanos" formControlName="numBanos" placeholder="1" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tipoPropiedad">Tipo de Propiedad</label>
+          <select id="tipoPropiedad" formControlName="tipoPropiedad">
+            <option value="APARTAMENTO">Apartamento</option>
+            <option value="CASA">Casa</option>
+            <option value="LOFT">Loft</option>
+            <option value="ESTUDIO">Estudio</option>
+            <option value="PENTHOUSE">Penthouse</option>
+            <option value="DUPLEX">Duplex</option>
+            <option value="VILLA">Villa</option>
+            <option value="CHALET">Chalet</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Características -->
+      <div class="form-section">
+        <h3>Características</h3>
+        
+        <div class="checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="mascotasPermitidas">
+            <span></span>
+            <span>Mascotas permitidas</span>
+          </label>
+
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="fumadoresPermitidos">
+            <span></span>
+            <span>Fumadores permitidos</span>
+          </label>
+
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="garajeIncluido">
+            <span></span>
+            <span>Garaje incluido</span>
+          </label>
+
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="ascensor">
+            <span></span>
+            <span>Ascensor</span>
+          </label>
+
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="balconTerraza">
+            <span></span>
+            <span>Balcón/Terraza</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Imágenes -->
+      <div class="form-section">
+        <h3>Imágenes</h3>
+        
+        <div class="image-input-group">
+          <input type="url" [(ngModel)]="newImageUrl" [ngModelOptions]="{standalone: true}" 
+                 placeholder="https://ejemplo.com/imagen.jpg" class="image-url-input" 
+                 (keyup.enter)="addImage()">
+          <button type="button" class="btn-add-image" (click)="addImage()">Agregar URL</button>
+        </div>
+
+        <div class="image-list" *ngIf="imagenUrls.length > 0">
+          <div class="image-item" *ngFor="let url of imagenUrls; let i = index">
+            <img [src]="url" alt="Imagen de la propiedad" 
+                 (error)="handleImageError($event, i)"
+                 (load)="handleImageLoad($event)">
+            <div class="image-actions">
+              <span class="image-number">{{ i + 1 }}</span>
+              <button type="button" class="btn-remove-image" (click)="removeImage(i)">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="image-help" *ngIf="imagenUrls.length === 0">
+          <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          Agrega URLs de imágenes (puedes pegar enlaces de Unsplash, Pexels, etc.)
+        </p>
+      </div>
+
+      <!-- Mensaje de éxito -->
+      <div class="success-message" *ngIf="showSuccessMessage">
+        <div class="success-content">
+          <svg class="success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+          <div class="success-text">
+            <h3>¡Propiedad creada exitosamente!</h3>
+            <p>Serás redirigido a la página de propiedades en breve...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones de Acción -->
+      <div class="form-actions" *ngIf="!showSuccessMessage">
+        <button type="submit" class="btn-submit" [disabled]="!propertyForm.valid || propertyForm.get('numHabitaciones')?.value > 100 || isLoading">
+          <span *ngIf="!isLoading">Crear Propiedad</span>
+          <span *ngIf="isLoading">Creando...</span>
+        </button>
+        <button type="button" class="btn-cancel" routerLink="/dashboard" [disabled]="isLoading">
+          Cancelar
+        </button>
+      </div>
+
+      <div class="error-message" *ngIf="propertyForm.get('numHabitaciones')?.value > 100">
+        <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        El número de habitaciones debe ser razonable (máximo 20 recomendado)
+      </div>
+    </form>
+  </div>
+</main>
+

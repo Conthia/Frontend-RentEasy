@@ -1,0 +1,47 @@
+.review-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 1rem;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.reviewer-info {
+  .reviewer-name {
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 0.25rem;
+  }
+
+  .review-date {
+    font-size: 0.875rem;
+    color: #6b7280;
+  }
+}
+
+.rating {
+  display: flex;
+  gap: 0.25rem;
+
+  .star {
+    color: #d1d5db;
+    font-size: 1.25rem;
+
+    &.filled {
+      color: #fbbf24;
+    }
+  }
+}
+
+.review-comment {
+  color: #4b5563;
+  line-height: 1.6;
+  margin: 0;
+}

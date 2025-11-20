@@ -1,0 +1,102 @@
+<app-header></app-header>
+
+<main class="properties-container">
+  <div class="page-header">
+    <div>
+      <h1>Propiedades Disponibles</h1>
+      <p>Explora y encuentra tu hogar ideal</p>
+    </div>
+    <button class="btn-add" routerLink="/create-property" *ngIf="canCreateProperty()">Agregar propiedad</button>
+  </div>
+
+  <div class="filters">
+    <div class="search-box">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/>
+        <path d="M21 21l-4.35-4.35"/>
+      </svg>
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()"
+        placeholder="Buscar por título, ciudad o dirección..." 
+        class="search-input">
+      <button *ngIf="searchTerm" class="btn-clear-search" (click)="clearSearch()">
+        ✕
+      </button>
+    </div>
+    <div class="view-toggles">
+      <button class="toggle" [class.active]="viewMode === 'grid'" (click)="switchView('grid')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"/>
+          <rect x="14" y="3" width="7" height="7"/>
+          <rect x="3" y="14" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/>
+        </svg>
+        Cuadrícula
+      </button>
+      <button class="toggle" [class.active]="viewMode === 'table'" (click)="switchView('table')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="3" x2="21" y2="3"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="21" x2="21" y2="21"/>
+        </svg>
+        Tabla
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="loading">
+    Cargando propiedades...
+  </div>
+
+  <div *ngIf="!isLoading && filteredProperties.length === 0" class="no-properties">
+    No se encontraron propiedades.
+  </div>
+
+  <div class="properties-grid" *ngIf="!isLoading && filteredProperties.length > 0 && viewMode === 'grid'">
+    <app-property-card 
+      *ngFor="let property of filteredProperties"
+      [property]="property"
+      (onDelete)="onPropertyDelete($event)">
+    </app-property-card>
+  </div>
+
+  <div class="properties-table" *ngIf="!isLoading && filteredProperties.length > 0 && viewMode === 'table'">
+    <table>
+      <thead>
+        <tr>
+          <th>Imagen</th>
+          <th>Título</th>
+          <th>Ubicación</th>
+          <th>Detalles</th>
+          <th>Precio</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let property of filteredProperties">
+          <td class="table-image">
+            <img [src]="getImageUrl(property)" [alt]="property.titulo" (error)="handleImageError($event)">
+          </td>
+          <td class="table-title">{{ property.titulo }}</td>
+          <td class="table-location">{{ property.ciudad }}, {{ property.direccion }}</td>
+          <td class="table-details">{{ property.numHabitaciones }} hab. · {{ property.numBanos }} baños</td>
+          <td class="table-price">${{ property.precioMensual }}/mes</td>
+          <td>
+            <span class="status-badge" [class.available]="property.disponible" [class.rented]="!property.disponible">
+              {{ property.disponible ? 'Disponible' : 'Alquilada' }}
+            </span>
+          </td>
+          <td class="table-actions">
+            <a [routerLink]="['/property', property.id]" class="btn-view-small">Ver</a>
+            <button class="btn-delete-small" *ngIf="canCreateProperty()" (click)="onPropertyDelete(property.id)">
+              Eliminar
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>

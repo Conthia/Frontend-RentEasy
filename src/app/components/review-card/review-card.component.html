@@ -1,0 +1,14 @@
+<div class="review-card">
+  <div class="review-header">
+    <div class="reviewer-info">
+      <div class="reviewer-name">{{ review.usuarioNombre || 'Usuario' }}</div>
+      <div class="review-date" *ngIf="review.fechaCreacion">{{ formatDate(review.fechaCreacion) }}</div>
+    </div>
+    <div class="rating">
+      <span *ngFor="let isFilled of getStars()" [class]="isFilled ? 'star filled' : 'star'">
+        ★
+      </span>
+    </div>
+  </div>
+  <p class="review-comment">{{ review.comentario }}</p>
+</div>

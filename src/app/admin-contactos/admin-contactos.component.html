@@ -1,0 +1,176 @@
+<app-header></app-header>
+
+<main class="messages-container">
+  <div class="messages-header">
+    <div>
+      <h1>
+        <svg class="icon-envelope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+          <polyline points="22,6 12,13 2,6"/>
+        </svg>
+        Mensajes de Contacto
+      </h1>
+    </div>
+  </div>
+
+  <!-- Estadísticas -->
+  <div class="stats-grid">
+    <div class="stat-card stat-primary">
+      <div class="stat-label">Total de Mensajes</div>
+      <div class="stat-value">{{ mensajes.length }}</div>
+    </div>
+    <div class="stat-card stat-warning">
+      <div class="stat-label">No Leídos</div>
+      <div class="stat-value">{{ mensajesNoLeidos }}</div>
+    </div>
+    <div class="stat-card stat-danger">
+      <div class="stat-label">No Respondidos</div>
+      <div class="stat-value">{{ mensajesNoRespondidos }}</div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="content-section">
+    <div class="section-header">
+      <h2>Filtros</h2>
+    </div>
+    <div class="filter-buttons">
+      <button 
+        type="button" 
+        class="filter-btn"
+        [class.active]="filtro === 'todos'"
+        (click)="cambiarFiltro('todos')">
+        Todos ({{ mensajes.length }})
+      </button>
+      <button 
+        type="button" 
+        class="filter-btn filter-warning"
+        [class.active]="filtro === 'noLeidos'"
+        (click)="cambiarFiltro('noLeidos')">
+        No Leídos ({{ mensajesNoLeidos }})
+      </button>
+      <button 
+        type="button" 
+        class="filter-btn filter-danger"
+        [class.active]="filtro === 'noRespondidos'"
+        (click)="cambiarFiltro('noRespondidos')">
+        No Respondidos ({{ mensajesNoRespondidos }})
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Cargando mensajes...</p>
+  </div>
+
+  <!-- Lista de mensajes -->
+  <div *ngIf="!loading" class="messages-section">
+    <div *ngIf="filtrarMensajes().length === 0" class="no-messages">
+      <svg class="icon-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 12h-6l-2 3h-4l-2-3H2"/>
+        <path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/>
+      </svg>
+      <p>No hay mensajes disponibles</p>
+    </div>
+
+    <div class="messages-list">
+      <div 
+        *ngFor="let mensaje of filtrarMensajes()" 
+        class="message-item"
+        [class.unread]="!mensaje.leido"
+        [class.unanswered]="!mensaje.respondido">
+        <div class="message-header">
+          <div class="message-title-section">
+            <div class="message-title-row">
+              <h3>{{ mensaje.nombreCompleto }}</h3>
+              <span *ngIf="!mensaje.leido" class="badge badge-new">Nuevo</span>
+            </div>
+            <div class="message-badges">
+              <span class="badge badge-subject">{{ mensaje.asunto }}</span>
+              <span *ngIf="!mensaje.respondido" class="badge badge-danger">No respondido</span>
+            </div>
+          </div>
+          <div class="message-date">
+            <svg class="icon-date" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span>{{ mensaje.fechaCreacion | date:'short' }}</span>
+          </div>
+        </div>
+        
+        <div class="message-body">
+          <div class="message-info-grid">
+            <div class="info-item">
+              <div class="info-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                  <polyline points="22,6 12,13 2,6"/>
+                </svg>
+              </div>
+              <div class="info-content">
+                <span class="info-label">Email:</span>
+                <span class="info-value">{{ mensaje.email }}</span>
+              </div>
+            </div>
+            
+            <div class="info-item" *ngIf="mensaje.telefono">
+              <div class="info-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+                </svg>
+              </div>
+              <div class="info-content">
+                <span class="info-label">Teléfono:</span>
+                <span class="info-value">{{ mensaje.telefono }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="message-content">
+            <div class="message-label">
+              <svg class="icon-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+              </svg>
+              <span>Mensaje:</span>
+            </div>
+            <p class="message-text">{{ mensaje.mensaje }}</p>
+          </div>
+          
+          <div class="message-actions">
+            <button 
+              *ngIf="!mensaje.leido" 
+              class="btn-action btn-warning"
+              (click)="marcarComoLeido(mensaje.id!)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              Marcar como leído
+            </button>
+            <button 
+              *ngIf="!mensaje.respondido"
+              class="btn-action btn-success"
+              (click)="marcarComoRespondido(mensaje.id!)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              Marcar como respondido
+            </button>
+            <button 
+              class="btn-action btn-danger"
+              (click)="eliminarMensaje(mensaje.id!)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+              Eliminar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

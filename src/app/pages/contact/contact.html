@@ -1,0 +1,243 @@
+<app-header></app-header>
+
+<main class="contact-container">
+  <div class="hero-section">
+    <h1>
+      <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+      </svg>
+      Contáctanos
+    </h1>
+    <p class="hero-description">Estamos aquí para ayudarte</p>
+  </div>
+
+  <div class="intro-section">
+    <p>
+      ¿Tienes alguna duda, sugerencia o necesitas asistencia con tu propiedad o alquiler?
+    </p>
+    <p>
+      En RentEasy queremos ofrecerte la mejor experiencia posible. Escríbenos y nuestro equipo te responderá lo antes posible.
+    </p>
+  </div>
+
+  <div class="content-wrapper">
+    <div class="contact-form-section">
+      <h2>
+        <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+          <polyline points="22,6 12,13 2,6"/>
+        </svg>
+        Formulario de contacto
+      </h2>
+      
+      <!-- Mensaje de éxito -->
+      <div *ngIf="enviado" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle"></i> <strong>¡Mensaje enviado exitosamente!</strong> Nos pondremos en contacto contigo pronto.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+
+      <!-- Mensaje de error -->
+      <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle"></i> <strong>Error:</strong> {{ mensajeError }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+
+      <!-- Formulario -->
+      <form [formGroup]="contactoForm" (ngSubmit)="onSubmit()">
+        <!-- Nombre Completo -->
+        <div class="form-group">
+          <label for="nombreCompleto" class="form-label">
+            Nombre completo <span class="text-danger">*</span>
+          </label>
+          <input 
+            type="text" 
+            class="form-control" 
+            id="nombreCompleto"
+            formControlName="nombreCompleto"
+            [class.is-invalid]="esCampoInvalido('nombreCompleto')"
+            placeholder="Ingresa tu nombre completo">
+          <div class="invalid-feedback" *ngIf="esCampoInvalido('nombreCompleto')">
+            {{ getMensajeError('nombreCompleto') }}
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email" class="form-label">
+            Correo electrónico <span class="text-danger">*</span>
+          </label>
+          <input 
+            type="email" 
+            class="form-control" 
+            id="email"
+            formControlName="email"
+            [class.is-invalid]="esCampoInvalido('email')"
+            placeholder="tu@email.com">
+          <div class="invalid-feedback" *ngIf="esCampoInvalido('email')">
+            {{ getMensajeError('email') }}
+          </div>
+        </div>
+
+        <!-- Teléfono -->
+        <div class="form-group">
+          <label for="telefono" class="form-label">Teléfono</label>
+          <input 
+            type="tel" 
+            class="form-control" 
+            id="telefono"
+            formControlName="telefono"
+            [class.is-invalid]="esCampoInvalido('telefono')"
+            placeholder="+51 987 654 321">
+          <div class="invalid-feedback" *ngIf="esCampoInvalido('telefono')">
+            {{ getMensajeError('telefono') }}
+          </div>
+        </div>
+
+        <!-- Asunto -->
+        <div class="form-group">
+          <label for="asunto" class="form-label">
+            Asunto <span class="text-danger">*</span>
+          </label>
+          <select 
+            class="form-select" 
+            id="asunto"
+            formControlName="asunto"
+            [class.is-invalid]="esCampoInvalido('asunto')">
+            <option value="">Selecciona un asunto</option>
+            <option value="Consulta sobre propiedad">Consulta sobre propiedad</option>
+            <option value="Información general">Información general</option>
+            <option value="Problema técnico">Problema técnico</option>
+            <option value="Sugerencia">Sugerencia</option>
+            <option value="Otro">Otro</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="esCampoInvalido('asunto')">
+            {{ getMensajeError('asunto') }}
+          </div>
+        </div>
+
+        <!-- Mensaje -->
+        <div class="form-group">
+          <label for="mensaje" class="form-label">
+            Mensaje <span class="text-danger">*</span>
+          </label>
+          <textarea 
+            class="form-control" 
+            id="mensaje"
+            formControlName="mensaje"
+            [class.is-invalid]="esCampoInvalido('mensaje')"
+            rows="5"
+            placeholder="Escribe tu mensaje aquí..."></textarea>
+          <div class="invalid-feedback" *ngIf="esCampoInvalido('mensaje')">
+            {{ getMensajeError('mensaje') }}
+          </div>
+          <div class="form-text">
+            Mínimo 10 caracteres, máximo 2000 caracteres.
+          </div>
+        </div>
+
+        <!-- Botón Enviar -->
+        <div class="d-grid gap-2">
+          <button 
+            type="submit" 
+            class="btn btn-primary btn-lg"
+            [disabled]="contactoForm.invalid || loading">
+            <span *ngIf="!loading">
+              <i class="bi bi-send"></i> Enviar mensaje
+            </span>
+            <span *ngIf="loading">
+              <span class="spinner-border spinner-border-sm me-2"></span>
+              Enviando...
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="contact-info-section">
+      <h2>
+        <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        Información de contacto directa
+      </h2>
+      
+      <div class="info-card">
+        <div class="info-item">
+          <strong>
+            <svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            Oficina principal:
+          </strong>
+          <p>Av. Los Álamos 123, Miraflores, Lima – Perú</p>
+        </div>
+
+        <div class="info-item">
+          <strong>
+            <svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+            </svg>
+            Teléfono:
+          </strong>
+          <p><a href="tel:+51945321678">+51 945 321 678</a></p>
+        </div>
+
+        <div class="info-item">
+          <strong>
+            <svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+            Correo electrónico:
+          </strong>
+          <p><a href="mailto:soporte@renteasy.com">soporte@renteasy.com</a></p>
+          <p><a href="mailto:info@renteasy.com">info@renteasy.com</a></p>
+        </div>
+      </div>
+
+      <h2 class="social-title">
+        <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+        </svg>
+        Síguenos en nuestras redes
+      </h2>
+      
+      <div class="social-links">
+        <a href="https://www.renteasy.com" target="_blank" class="social-link">
+          <svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+          </svg>
+          www.renteasy.com
+        </a>
+        <a href="https://facebook.com" target="_blank" class="social-link">
+          <svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>
+          </svg>
+          Facebook: RentEasy Perú
+        </a>
+        <a href="https://instagram.com" target="_blank" class="social-link">
+          <svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+            <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+          </svg>
+          Instagram: @renteasy.pe
+        </a>
+        <a href="https://linkedin.com" target="_blank" class="social-link">
+          <svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/>
+            <rect x="2" y="9" width="4" height="12"/>
+            <circle cx="4" cy="4" r="2"/>
+          </svg>
+          LinkedIn: RentEasy LATAM
+        </a>
+      </div>
+    </div>
+  </div>
+</main>
